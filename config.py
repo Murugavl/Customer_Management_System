@@ -37,11 +37,11 @@ class Config:
     
     # User Credentials (temporary - will move to database later)
     USER_NAME = os.getenv("USER_NAME")
-    # Preferred: store only the hash — generate with:
-    #   python -c "from werkzeug.security import generate_password_hash; print(generate_password_hash('your_password'))"
-    # then set USER_PASSWORD_HASH in .env and remove USER_PASSWORD entirely.
-    USER_PASSWORD_HASH = os.getenv("USER_PASSWORD_HASH")   # preferred
-    USER_PASSWORD = os.getenv("USER_PASSWORD")             # legacy fallback
+    USER_PASSWORD_HASH = os.getenv("USER_PASSWORD_HASH")
+    if not USER_NAME:
+        raise RuntimeError("USER_NAME is not set in environment variables")
+    if not USER_PASSWORD_HASH:
+        raise RuntimeError("USER_PASSWORD_HASH is not set in environment variables")
 
 
 class DevelopmentConfig(Config):

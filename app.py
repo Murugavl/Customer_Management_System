@@ -4,7 +4,7 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from pymongo import MongoClient, ASCENDING
 from pymongo.errors import ConnectionFailure, DuplicateKeyError, PyMongoError
-from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.security import check_password_hash
 import os
 import re
 import logging
@@ -82,13 +82,8 @@ except Exception as e:
     logger.error(f"Unexpected error during MongoDB setup: {e}")
     raise RuntimeError(f"Database setup failed: {e}")
 
-# Build the users table from environment.
-# Preferred: set USER_PASSWORD_HASH to a pre-hashed value so the plaintext
-# password never enters the process. Fall back to hashing USER_PASSWORD if
-# only the plaintext is provided (legacy / first-run convenience).
-_pw_hash = app.config.get('USER_PASSWORD_HASH') or generate_password_hash(app.config['USER_PASSWORD'])
 users = {
-    app.config['USER_NAME']: _pw_hash
+    app.config['USER_NAME']: app.config['USER_PASSWORD_HASH']
 }
 
 

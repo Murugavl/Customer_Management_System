@@ -60,6 +60,7 @@ USER_PASSWORD_HASH=your_hashed_password
 ```
 > Generate your hash with:
 > `python -c "from werkzeug.security import generate_password_hash; print(generate_password_hash('your_password'))"`
+> Plaintext `USER_PASSWORD` is not supported; configure only the generated hash.
 ### 5️⃣ Run the Application
 ```
 python app.py
@@ -113,7 +114,8 @@ docker run -p 5000:5000 --env-file .env murugavl/cms-app:v1
 ---
 ## 🔐 Security Notes
 - Sensitive data managed using environment variables.
-- .env file excluded using .dockerignore.
+- Keep `.env` out of Git; it is excluded by `.gitignore`.
+- Rotate any credentials that have ever been committed, even if the commits were later deleted.
 - Gunicorn used for production-ready serving.
 ---
 
