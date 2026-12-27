@@ -57,6 +57,7 @@ MONGO_URI=your_mongodb_connection_string
 SECRET_KEY=your_secret_key
 USER_NAME=your_user_name
 USER_PASSWORD_HASH=your_hashed_password
+FLASK_ENV=production
 ```
 > Generate your hash with:
 > `python -c "from werkzeug.security import generate_password_hash; print(generate_password_hash('your_password'))"`

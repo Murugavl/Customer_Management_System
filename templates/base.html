@@ -104,10 +104,13 @@
                     {% if 'username' in session %}
                     <div class="hidden sm:flex items-center gap-3">
                         <span class="text-sm font-medium opacity-70">Hi, {{ session['username'] }}</span>
-                        <a href="{{ url_for('logout') }}"
-                            class="bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-500/20 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
-                            <i class="fas fa-sign-out-alt mr-1"></i> Logout
-                        </a>
+                        <form action="{{ url_for('logout') }}" method="POST" class="inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                            <button type="submit"
+                                class="bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-500/20 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                                <i class="fas fa-sign-out-alt mr-1"></i> Logout
+                            </button>
+                        </form>
                     </div>
                     {% else %}
                     <a href="{{ url_for('login') }}"

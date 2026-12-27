@@ -2,6 +2,7 @@
 Utility functions for validation and security
 """
 import re
+import math
 from datetime import datetime
 from functools import wraps
 from flask import session, redirect, url_for, flash
@@ -35,7 +36,7 @@ def validate_amount(amount):
     """
     try:
         value = float(amount)
-        return value >= 0
+        return math.isfinite(value) and value >= 0
     except (ValueError, TypeError):
         return False
 

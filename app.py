@@ -25,8 +25,8 @@ load_dotenv()
 app = Flask(__name__)
 
 # Load configuration
-env = os.getenv('FLASK_ENV', 'development')
-app.config.from_object(config[env])
+env = os.getenv('FLASK_ENV', 'production')
+app.config.from_object(config.get(env, config['production']))
 
 # Initialize CSRF protection
 csrf = CSRFProtect(app)
@@ -124,7 +124,8 @@ def login():
     return render_template('login.html')
 
 
-@app.route('/logout')
+@app.route('/logout', methods=['POST'])
+@login_required
 def logout():
     """Logout route"""
     username = session.get('username', 'Unknown')
@@ -233,6 +234,8 @@ def view_all_customers():
         # Get search query and page number
         search_query = sanitize_input(request.args.get('search', ''))
         page = request.args.get('page', 1, type=int)
+        if page is None or page < 1:
+            page = 1
         per_page = app.config['CUSTOMERS_PER_PAGE']
         
         # Build query
@@ -253,6 +256,8 @@ def view_all_customers():
         # Get total count for pagination
         total_customers = collection.count_documents(query)
         total_pages = (total_customers + per_page - 1) // per_page
+        if total_pages > 0:
+            page = min(page, total_pages)
         
         # Get paginated results — materialized to list so the cursor is fully
         # consumed before rendering, and sorted for stable pagination across requests
@@ -307,26 +312,30 @@ def update_amount(customer_id):
             
             new_amount = float(new_amount)
             
-            # Update the Amount Received and Balance Amount
-            updated_received = float(customer["Amount_Received"]) + new_amount
-            updated_balance = float(customer["Balance_Amount"]) - new_amount
-            
-            if updated_balance < 0:
-                flash("Payment amount exceeds balance.", "danger")
-                logger.warning(f"Attempt to overpay for customer {customer_id}")
-                return redirect(url_for('view_all_customers'))
-            
-            collection.update_one(
-                {"Id": customer_id},
+            # Atomically accept the payment only while the customer's balance
+            # is still sufficient. This prevents simultaneous payments from
+            # overwriting or exceeding the latest balance.
+            result = collection.update_one(
                 {
+                    "Id": customer_id,
+                    "Balance_Amount": {"$gte": new_amount}
+                },
+                {
+                    "$inc": {
+                        "Amount_Received": new_amount,
+                        "Balance_Amount": -new_amount
+                    },
                     "$set": {
-                        "Amount_Received": updated_received,
-                        "Balance_Amount": updated_balance,
                         "updated_at": datetime.now(timezone.utc),
                         "updated_by": session.get('username')
                     }
                 }
             )
+
+            if result.matched_count == 0:
+                flash("Payment amount exceeds balance.", "danger")
+                logger.warning(f"Attempt to overpay for customer {customer_id}")
+                return redirect(url_for('view_all_customers'))
             
             flash(f"Updated payment for customer {customer['Name']}.", "success")
             logger.info(f"Amount updated for customer {customer_id} by {session.get('username')}")
@@ -442,7 +451,7 @@ def edit_customer(customer_id):
 @app.errorhandler(404)
 def not_found_error(error):
     """Handle 404 errors"""
-    logger.warning(f"404 error: {request.url}")
+    logger.warning(f"404 error: {request.url} ({error})")
     flash("Page not found.", "danger")
     return redirect(url_for('home'))
 

@@ -41,15 +41,19 @@
                 </a>
 
                 <!-- Logout Card -->
-                <a href="{{ url_for('logout') }}"
-                    class="group p-6 rounded-2xl glass-effect hover:bg-white/10 transition-all duration-300 transform hover:-translate-y-1 md:col-span-2 lg:col-span-1 text-left">
+                <form action="{{ url_for('logout') }}" method="POST"
+                    class="md:col-span-2 lg:col-span-1">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <button type="submit"
+                        class="group p-6 rounded-2xl glass-effect hover:bg-white/10 transition-all duration-300 transform hover:-translate-y-1 text-left w-full">
                     <div
                         class="w-12 h-12 bg-red-100 dark:bg-red-900/30 rounded-xl flex items-center justify-center mb-4 text-red-600 dark:text-red-400 group-hover:bg-red-600 group-hover:text-white transition-colors">
                         <i class="fas fa-sign-out-alt text-xl"></i>
                     </div>
                     <h3 class="text-xl font-bold mb-2">Logout</h3>
                     <p class="text-sm opacity-70">Sign out of your account securely.</p>
-                </a>
+                    </button>
+                </form>
             </div>
             {% else %}
             <div class="flex justify-center">
